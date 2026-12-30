@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SIRE Inspector Offers – Preview</title>
+<style>
+:root{
+  --navy:#0b2545; --navy-2:#13315c; --ink:#1b2430; --muted:#5d6b7c; --line:#dfe5ec; --bg:#f3f6f9; --card:#fff;
+  --teal:#0e7c7b; --teal-soft:#e3f3f2;
+  --pending:#b7791f; --pending-bg:#fdf3e1;
+  --ok:#1f7a45; --ok-bg:#e4f4ea;
+  --bad:#b42318; --bad-bg:#fdeceb;
+  --grey:#5d6b7c; --grey-bg:#eceff3;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.2}
+.hidden{display:none!important}
+
+/* top bar */
+.top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px}
+.brand svg{width:28px;height:28px}
+.brand small{display:block;font-weight:400;opacity:.7;font-size:12px}
+.badge-demo{background:#ffffff1f;border:1px solid #ffffff3a;border-radius:20px;padding:3px 10px;font-size:12px}
+.switch{margin-left:auto;display:flex;background:#ffffff14;border-radius:8px;padding:3px}
+.switch button{background:none;border:0;color:#cfd8e3;padding:7px 14px;border-radius:6px;font-weight:600}
+.switch button.on{background:#fff;color:var(--navy)}
+.top .ghost{background:none;border:1px solid #ffffff40;color:#fff;border-radius:8px;padding:6px 12px;font-size:13px}
+
+/* admin layout */
+.admin{display:grid;grid-template-columns:210px 1fr;min-height:calc(100vh - 56px)}
+.side{background:#fff;border-right:1px solid var(--line);padding:16px 10px}
+.side .who{font-size:12px;color:var(--muted);padding:0 8px 6px}
+.side select{width:100%;margin-bottom:14px;padding:7px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.side a{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;cursor:pointer}
+.side a.on{background:var(--teal-soft);color:var(--teal)}
+.side a .n{font-size:12px;background:var(--pending-bg);color:var(--pending);border-radius:10px;padding:1px 8px}
+.main{padding:22px 26px;min-width:0}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.head h1{font-size:22px}
+.head .sp{flex:1}
+.btn{border:0;border-radius:8px;padding:9px 16px;font-weight:600;background:var(--teal);color:#fff}
+.btn:hover{filter:brightness(1.07)}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--bad)}
+.btn.green{background:var(--ok)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.tile .v{font-size:26px;font-weight:700}
+.tile .l{color:var(--muted);font-size:13px}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:600;background:#fafbfd}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#f7fafc}
+tbody tr:last-child td{border-bottom:0}
+.sub{color:var(--muted);font-size:13px}
+
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:3px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.c-pending{background:var(--pending-bg);color:var(--pending)}
+.c-accepted{background:var(--ok-bg);color:var(--ok)}
+.c-declined{background:var(--bad-bg);color:var(--bad)}
+.c-expired,.c-closed{background:var(--grey-bg);color:var(--grey)}
+.c-open{background:var(--teal-soft);color:var(--teal)}
+.tag{display:inline-block;background:var(--grey-bg);border-radius:6px;padding:2px 8px;font-size:12px;margin:2px 4px 2px 0}
+.tag.warn{background:var(--pending-bg);color:var(--pending);font-weight:600}
+.tag.bad{background:var(--bad-bg);color:var(--bad);font-weight:600}
+.tag.good{background:var(--ok-bg);color:var(--ok)}
+
+/* drawer */
+.overlay{position:fixed;inset:0;background:#0b254555;z-index:30;display:flex;justify-content:flex-end}
+.drawer{width:min(620px,100%);background:var(--bg);height:100%;overflow:auto;box-shadow:-8px 0 30px #0002}
+.drawer .dh{background:#fff;border-bottom:1px solid var(--line);padding:18px 22px;display:flex;gap:12px;align-items:flex-start;position:sticky;top:0;z-index:2}
+.drawer .dh h2{font-size:19px}
+.x{margin-left:auto;background:none;border:0;font-size:24px;line-height:1;color:var(--muted)}
+.drawer .db{padding:18px 22px;display:grid;gap:16px}
+.sec-t{font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:700;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;padding:16px}
+.grid2 .k{font-size:12px;color:var(--muted)}
+.grid2 .val{font-weight:600}
+.timeline{padding:6px 16px}
+.tl{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.tl:last-child{border-bottom:0}
+.tl .dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none}
+.tl .t{font-size:12.5px;color:var(--muted)}
+.sugg{padding:6px 10px}
+.srow{display:flex;gap:12px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:0}
+.srow input{width:18px;height:18px;flex:none}
+.srow .nm{font-weight:600}
+.score{margin-left:auto;text-align:right;flex:none}
+.score b{font-size:18px;color:var(--teal)}
+.srow.off{opacity:.5}
+.ai-note{display:flex;gap:8px;align-items:center;background:#eef4ff;color:#2a4a8a;border-radius:8px;padding:8px 12px;font-size:13px;margin:10px}
+.send-bar{display:flex;gap:10px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.send-bar .sub{flex:1}
+.notice{padding:14px 16px;border-radius:8px;font-size:14px}
+.notice.ok{background:var(--ok-bg);color:var(--ok)}
+.notice.pend{background:var(--pending-bg);color:#7a5212}
+
+/* modal */
+.modal{background:#fff;border-radius:12px;width:min(560px,94vw);margin:auto;max-height:92vh;overflow:auto}
+.modal .mh{padding:18px 22px;border-bottom:1px solid var(--line);display:flex}
+.modal .mb{padding:18px 22px;display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.modal .mf{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
+label.f.full{grid-column:1/-1}
+label.f input,label.f select,label.f textarea{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:400;color:var(--ink)}
+.center-overlay{align-items:center;justify-content:center}
+
+/* inspectors grid */
+.icards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.icard{padding:16px}
+.icard .top2{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.av{width:44px;height:44px;border-radius:50%;background:var(--navy-2);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.icard .row{display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0;border-top:1px solid #f0f2f5}
+.icard .row span:first-child{color:var(--muted)}
+
+/* activity */
+.act{padding:4px 16px}
+.act .tl .ch{font-size:12px;color:var(--teal);font-weight:600}
+
+/* inspector app */
+.app-wrap{display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:28px 16px;flex-wrap:wrap}
+.app-side{max-width:330px}
+.app-side h2{font-size:20px;margin-bottom:8px}
+.app-side p{color:var(--muted);margin:0 0 14px}
+.app-side select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.phone{width:380px;max-width:100%;height:760px;background:#fff;border-radius:38px;border:10px solid #111a26;box-shadow:0 20px 50px #0b254533;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.ph-top{background:var(--navy);color:#fff;padding:16px 18px 14px}
+.ph-top .hi{font-size:13px;opacity:.75}
+.ph-top .nm{font-size:18px;font-weight:700}
+.ph-tabs{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);overflow-x:auto}
+.ph-tabs button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.ph-tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ph-body{flex:1;overflow:auto;padding:12px;background:var(--bg)}
+.offer{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer}
+.offer.p{border-left:4px solid var(--pending)}
+.offer .v{font-weight:700}
+.offer .m{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.od{background:#fff;border-radius:12px;border:1px solid var(--line)}
+.od .row{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px;gap:10px}
+.od .row span:first-child{color:var(--muted)}
+.od .row span:last-child{text-align:right;font-weight:600}
+.od .note{padding:12px 14px;font-size:14px;color:var(--ink);border-bottom:1px solid var(--line)}
+.ph-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;background:#fff;border-top:1px solid var(--line)}
+.ph-actions .btn{padding:14px;font-size:16px;border-radius:10px}
+.back{background:none;border:0;color:var(--teal);font-weight:700;padding:0 0 10px}
+.push{position:absolute;left:10px;right:10px;top:10px;background:#fffffff2;border-radius:14px;box-shadow:0 8px 24px #0003;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;z-index:5;cursor:pointer;animation:drop .35s ease}
+.push .ic{width:32px;height:32px;border-radius:8px;background:#25d366;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.push .tt{font-size:12px;color:var(--muted)}
+.push .bd{font-size:13.5px}
+@keyframes drop{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
+.reasons{display:grid;gap:8px;margin:10px 0}
+.reasons label{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px}
+
+/* toast */
+.toasts{position:fixed;right:18px;bottom:18px;display:grid;gap:8px;z-index:60}
+.toast{background:var(--navy);color:#fff;border-radius:10px;padding:11px 16px;box-shadow:0 10px 30px #0004;max-width:360px;font-size:14px;animation:drop .3s ease}
+.toast b{color:#9fe0dc}
+
+.foot{color:var(--muted);font-size:12.5px;text-align:center;padding:16px}
+
+@media (max-width:860px){
+  .admin{grid-template-columns:1fr}
+  .side{display:flex;gap:6px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+  .side .who,.side select{display:none}
+  .side a{white-space:nowrap}
+  .main{padding:16px 12px}
+  .tiles{grid-template-columns:repeat(2,1fr)}
+  .hide-m{display:none}
+  .grid2{grid-template-columns:1fr}
+  .modal .mb{grid-template-columns:1fr}
+  .phone{height:700px;border-width:6px;border-radius:28px}
+  .switch{margin-left:0}
+  td b{white-space:nowrap}
+  th,td{padding:10px 8px}
+  .chip{white-space:normal}
+  .top{gap:10px;padding:10px 12px}
+  .phone{border-width:4px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" fill="none" stroke="#9fe0dc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="7" r="3"/><path d="M16 10v18M9 15h14M5 19c1 5 5.5 9 11 9s10-4 11-9"/></svg>
+    <div>SIRE Inspector Offers<small>Your logo goes here</small></div>
+  </div>
+  <span class="badge-demo">Preview · demo data</span>
+  <div class="switch" role="tablist">
+    <button id="tabAdmin" class="on">Admin panel</button>
+    <button id="tabApp">Inspector app</button>
+  </div>
+  <button class="ghost" id="resetBtn" title="Restore the demo data">Reset demo</button>
+</header>
+
+<!-- ADMIN -->
+<div id="adminView" class="admin">
+  <nav class="side">
+    <div class="who">Signed in as</div>
+    <select id="adminUser">
+      <option>Operations (you)</option>
+      <option>Admin 2</option>
+      <option>Admin 3</option>
+      <option>Admin 4</option>
+    </select>
+    <a data-page="jobs" class="on">Jobs <span class="n" id="navPending"></span></a>
+    <a data-page="inspectors">Inspectors</a>
+    <a data-page="activity">Activity log</a>
+  </nav>
+  <main class="main" id="adminMain"></main>
+</div>
+
+<!-- INSPECTOR APP -->
+<div id="appView" class="hidden">
+  <div class="app-wrap">
+    <div class="app-side">
+      <h2>Inspector's phone</h2>
+      <p>This is what an inspector sees on their phone. Pick which inspector is signed in, open an offer and tap Accept or Decline. Then switch back to the Admin panel: the status has changed there too.</p>
+      <label class="f">Signed in as
+        <select id="appUser"></select>
+      </label>
+      <p style="margin-top:14px;font-size:13px">Tip: Capt. Elena Petrova has a pending offer waiting.</p>
+    </div>
+    <div class="phone" id="phone"></div>
+  </div>
+</div>
+
+<div class="foot">Clickable preview with made-up inspectors and vessels. Nothing is sent to anyone. Changes are kept in this browser only.</div>
+
+<div id="layer"></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='sire-offers-preview-v1';
+var DAY=86400000;
+var REGION={'Rotterdam':'NW Europe','Antwerp':'NW Europe','Hamburg':'NW Europe','Genoa':'Mediterranean','Algeciras':'Mediterranean','Piraeus':'Mediterranean','Fujairah':'Middle East','Ras Tanura':'Middle East','Singapore':'Asia','Ulsan':'Asia','Houston':'US Gulf','Corpus Christi':'US Gulf'};
+var PORTS=Object.keys(REGION);
+var TYPES=['Crude oil tanker','Product tanker','Chemical tanker','LPG carrier','LNG carrier'];
+var DECLINE_REASONS=['Not available on these dates','Already on another inspection','Too far from my location','Fee does not suit me','Other'];
+
+function today(){var d=new Date();d.setHours(0,0,0,0);return d.getTime();}
+function iso(t){var d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmtDate(t){return new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
+function fmtDT(t){return new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}
+function ago(t){var s=(Date.now()-t)/1000;if(s<60)return 'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' days ago';}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function money(n){return Number(n).toLocaleString('en-GB')+' EUR';}
+function plural(t){return t.toLowerCase().replace(/\blng\b/,'LNG').replace(/\blpg\b/,'LPG')+'s';}
+function initials(n){return n.replace(/^(Capt\.|Chief Eng\.)\s*/,'').split(' ').map(function(w){return w[0];}).join('').slice(0,2);}
+
+function seed(){
+  var T=today(), N=Date.now(), H=3600000;
+  var inspectors=[
+    {id:'i1',name:'Capt. Marco Rinaldi',base:'Genoa',types:['Crude oil tanker','Product tanker','Chemical tanker'],langs:['English','Italian'],accredNo:'S2-IT-0417',accredExp:T+300*DAY,rate:950,phone:'+39 ••• ••• 214',stats:{offers:14,accepted:11}},
+    {id:'i2',name:'Capt. Elena Petrova',base:'Rotterdam',types:['LNG carrier','LPG carrier','Crude oil tanker'],langs:['English','Russian','Dutch'],accredNo:'S2-NL-0921',accredExp:T+40*DAY,rate:1100,phone:'+31 ••• ••• 588',stats:{offers:20,accepted:17}},
+    {id:'i3',name:'Capt. Rajesh Nair',base:'Fujairah',types:['Crude oil tanker','Chemical tanker','Product tanker'],langs:['English','Hindi','Malayalam'],accredNo:'S2-AE-0333',accredExp:T+520*DAY,rate:900,phone:'+971 ••• ••• 107',stats:{offers:18,accepted:15}},
+    {id:'i4',name:'Chief Eng. Tomás Ferreira',base:'Algeciras',types:['Crude oil tanker','LPG carrier','Product tanker'],langs:['English','Spanish','Portuguese'],accredNo:'S2-ES-0650',accredExp:T+210*DAY,rate:980,phone:'+34 ••• ••• 762',stats:{offers:9,accepted:6}},
+    {id:'i5',name:'Capt. Ahmed Hassan',base:'Singapore',types:['LNG carrier','Crude oil tanker'],langs:['English','Arabic'],accredNo:'S2-SG-0118',accredExp:T+150*DAY,rate:1050,phone:'+65 ••• ••• 940',stats:{offers:12,accepted:7}},
+    {id:'i6',name:'Capt. Lars Henriksen',base:'Houston',types:['Chemical tanker','Crude oil tanker'],langs:['English','Norwegian'],accredNo:'S2-US-0702',accredExp:T-10*DAY,rate:1200,phone:'+1 ••• ••• 381',stats:{offers:7,accepted:5}},
+    {id:'i7',name:'Capt. Sofia Andreou',base:'Piraeus',types:['Product tanker','Chemical tanker','Crude oil tanker'],langs:['English','Greek'],accredNo:'S2-GR-0284',accredExp:T+380*DAY,rate:930,phone:'+30 ••• ••• 455',stats:{offers:11,accepted:10}}
+  ];
+  var jobs=[
+    {id:'J-1042',vessel:'MT Sierra Crest',imo:'9 7xx 412',type:'LPG carrier',port:'Algeciras',inspDate:T+15*DAY,due:T+12*DAY,fee:1350,notes:'Charterer-requested SIRE 2.0 inspection. Berth to be confirmed by agent.',created:N-3*H,by:'Admin 2'},
+    {id:'J-1041',vessel:'MT Aurora Spirit',imo:'9 6xx 180',type:'Crude oil tanker',port:'Rotterdam',inspDate:T+5*DAY,due:T+3*DAY,fee:1450,notes:'Vessel alongside for 36 h. Boarding via launch.',created:N-6*H,by:'Operations (you)'},
+    {id:'J-1040',vessel:'MT Coral Venture',imo:'9 8xx 027',type:'Chemical tanker',port:'Fujairah',inspDate:T+8*DAY,due:T+6*DAY,fee:1250,notes:'Anchorage inspection, launch arranged by agent.',created:N-30*H,by:'Admin 3'},
+    {id:'J-1039',vessel:'LNG Polar Dawn',imo:'9 7xx 655',type:'LNG carrier',port:'Singapore',inspDate:T+12*DAY,due:T+9*DAY,fee:1600,notes:'',created:N-50*H,by:'Operations (you)'},
+    {id:'J-1038',vessel:'MT Baltic Wren',imo:'9 5xx 903',type:'Product tanker',port:'Genoa',inspDate:T+1*DAY,due:T-1*DAY,fee:1150,notes:'Short port stay.',created:N-5*DAY,by:'Admin 2'}
+  ];
+  var offers=[
+    {id:'o1',job:'J-1041',insp:'i2',status:'pending',sent:N-2*H,by:'Operations (you)'},
+    {id:'o2',job:'J-1040',insp:'i3',status:'accepted',sent:N-28*H,by:'Admin 3',resp:N-26*H},
+    {id:'o3',job:'J-1039',insp:'i5',status:'declined',sent:N-48*H,by:'Operations (you)',resp:N-45*H,reason:'Already on another inspection'},
+    {id:'o4',job:'J-1038',insp:'i1',status:'expired',sent:N-4*DAY,by:'Admin 2',resp:T-1*DAY}
+  ];
+  var log=[
+    {t:N-5*DAY,text:'Admin 2 created job J-1038 (MT Baltic Wren, Genoa)'},
+    {t:N-4*DAY,text:'Admin 2 sent offer J-1038 to Capt. Marco Rinaldi',ch:'WhatsApp · SMS · Email'},
+    {t:T-1*DAY,text:'Offer J-1038 to Capt. Marco Rinaldi expired (job due date passed)'},
+    {t:N-50*H,text:'Operations (you) created job J-1039 (LNG Polar Dawn, Singapore)'},
+    {t:N-48*H,text:'Operations (you) sent offer J-1039 to Capt. Ahmed Hassan',ch:'WhatsApp · SMS · Email'},
+    {t:N-45*H,text:'Capt. Ahmed Hassan declined J-1039: "Already on another inspection"'},
+    {t:N-30*H,text:'Admin 3 created job J-1040 (MT Coral Venture, Fujairah)'},
+    {t:N-28*H,text:'Admin 3 sent offer J-1040 to Capt. Rajesh Nair',ch:'WhatsApp · SMS · Email'},
+    {t:N-26*H,text:'Capt. Rajesh Nair accepted J-1040'},
+    {t:N-6*H,text:'Operations (you) created job J-1041 (MT Aurora Spirit, Rotterdam)'},
+    {t:N-3*H,text:'Admin 2 created job J-1042 (MT Sierra Crest, Algeciras)'},
+    {t:N-2*H,text:'Operations (you) sent offer J-1041 to Capt. Elena Petrova',ch:'WhatsApp · SMS · Email'}
+  ];
+  return {inspectors:inspectors,jobs:jobs,offers:offers,log:log,seq:1043,seen:{}};
+}
+
+var S;
+function load(){try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){S=null;} if(!S||!S.jobs){S=seed();save();}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function insp(id){return S.inspectors.filter(function(i){return i.id===id;})[0];}
+function job(id){return S.jobs.filter(function(j){return j.id===id;})[0];}
+function offersFor(jid){return S.offers.filter(function(o){return o.job===jid;}).sort(function(a,b){return a.sent-b.sent;});}
+function addLog(text,ch){S.log.push({t:Date.now(),text:text,ch:ch||''});}
+function admin(){return document.getElementById('adminUser').value;}
+
+/* Expire pending offers whose job due date has passed */
+function sweep(){
+  var changed=false, T=today();
+  S.offers.forEach(function(o){
+    var j=job(o.job);
+    if(o.status==='pending' && j && j.due<T){o.status='expired';o.resp=Date.now();addLog('Offer '+j.id+' to '+insp(o.insp).name+' expired (job due date passed)');changed=true;}
+  });
+  if(changed)save();
+}
+
+function jobStatus(j){
+  var os=offersFor(j.id);
+  if(os.some(function(o){return o.status==='accepted';}))return {k:'accepted',t:'Assigned'};
+  if(os.some(function(o){return o.status==='pending';}))return {k:'pending',t:'Offer pending'};
+  if(j.due<today())return {k:'closed',t:'Closed – due date passed'};
+  if(os.length)return {k:'open',t:'Needs inspector'};
+  return {k:'open',t:'New – no offer yet'};
+}
+function chip(k,t){return '<span class="chip c-'+k+'">'+esc(t)+'</span>';}
+var OFFER_T={pending:'Pending',accepted:'Accepted',declined:'Declined',expired:'Expired'};
+
+function accredState(i){
+  var d=(i.accredExp-today())/DAY;
+  if(d<0)return {cls:'bad',t:'SIRE 2.0 expired '+fmtDate(i.accredExp),valid:false};
+  if(d<=60)return {cls:'warn',t:'SIRE 2.0 expires in '+Math.round(d)+' days',valid:true};
+  return {cls:'good',t:'SIRE 2.0 valid to '+fmtDate(i.accredExp),valid:true};
+}
+
+/* Suggestion score: preview of the "smart inspector suggestions" add-on */
+function suggest(j){
+  var tried={}; offersFor(j.id).forEach(function(o){tried[o.insp]=o.status;});
+  return S.inspectors.map(function(i){
+    var a=accredState(i), why=[], score=0, block='';
+    if(!a.valid)block='SIRE 2.0 accreditation expired';
+    else if(tried[i.id])block='Already offered this job ('+OFFER_T[tried[i.id]].toLowerCase()+')';
+    else if(S.offers.some(function(o){var oj=job(o.job);return o.insp===i.id&&o.status==='accepted'&&oj&&Math.abs(oj.inspDate-j.inspDate)<2*DAY;}))block='Busy: accepted another job on these dates';
+    if(i.types.indexOf(j.type)>=0){score+=40;why.push('Inspects '+plural(j.type));}else{why.push('No '+plural(j.type).slice(0,-1)+' experience');}
+    if(i.base===j.port){score+=30;why.push('Based in '+j.port);}
+    else if(REGION[i.base]===REGION[j.port]){score+=18;why.push('Same region ('+REGION[j.port]+')');}
+    else why.push('Based in '+i.base);
+    var rate=i.stats.offers?i.stats.accepted/i.stats.offers:0;
+    score+=Math.round(rate*25);why.push(Math.round(rate*100)+'% acceptance');
+    if(a.cls==='warn'){score-=5;why.push('Accreditation expiring soon');}
+    return {i:i,score:block?0:Math.min(99,score+4),why:why,block:block};
+  }).sort(function(a,b){return (a.block?1:0)-(b.block?1:0)||b.score-a.score;});
+}
+
+/* ---------------- ADMIN ---------------- */
+var page='jobs';
+function renderAdmin(){
+  sweep();
+  var pend=S.offers.filter(function(o){return o.status==='pending';}).length;
+  document.getElementById('navPending').textContent=pend?pend:'';
+  document.getElementById('navPending').style.display=pend?'':'none';
+  document.querySelectorAll('.side a').forEach(function(a){a.classList.toggle('on',a.dataset.page===page);});
+  var m=document.getElementById('adminMain');
+  if(page==='jobs')m.innerHTML=jobsPage();
+  else if(page==='inspectors')m.innerHTML=inspectorsPage();
+  else m.innerHTML=activityPage();
+}
+
+function jobsPage(){
+  var jobs=S.jobs.slice().sort(function(a,b){return b.created-a.created;});
+  var c={open:0,pending:0,accepted:0,dx:0};
+  jobs.forEach(function(j){var s=jobStatus(j).k;if(s==='open')c.open++;else if(s==='pending')c.pending++;else if(s==='accepted')c.accepted++;});
+  c.dx=S.offers.filter(function(o){return o.status==='declined'||o.status==='expired';}).length;
+  var rows=jobs.map(function(j){
+    var s=jobStatus(j), os=offersFor(j.id), last=os[os.length-1];
+    var who=last?esc(insp(last.insp).name)+' <span class="sub">· '+OFFER_T[last.status].toLowerCase()+'</span>':'<span class="sub">–</span>';
+    return '<tr data-job="'+j.id+'"><td><b>'+j.id+'</b><div class="sub">'+esc(j.vessel)+'</div></td>'+
+      '<td class="hide-m">'+esc(j.type)+'</td><td>'+esc(j.port)+'</td>'+
+      '<td class="hide-m">'+fmtDate(j.inspDate)+'<div class="sub">due '+fmtDate(j.due)+'</div></td>'+
+      '<td class="hide-m">'+who+'</td><td>'+chip(s.k,s.t)+'</td></tr>';
+  }).join('');
+  return '<div class="head"><h1>Jobs</h1><span class="sp"></span><button class="btn" id="newJob">+ New job</button></div>'+
+    '<div class="tiles">'+
+      tile(c.open,'Waiting for an inspector')+tile(c.pending,'Offers pending reply')+tile(c.accepted,'Jobs assigned')+tile(c.dx,'Offers declined / expired')+
+    '</div>'+
+    '<div class="card"><table><thead><tr><th>Job</th><th class="hide-m">Vessel type</th><th>Port</th><th class="hide-m">Inspection</th><th class="hide-m">Latest offer</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function tile(v,l){return '<div class="tile"><div class="v">'+v+'</div><div class="l">'+l+'</div></div>';}
+
+function inspectorsPage(){
+  var cards=S.inspectors.map(function(i){
+    var a=accredState(i), rate=i.stats.offers?Math.round(i.stats.accepted/i.stats.offers*100):0;
+    return '<div class="card icard"><div class="top2"><div class="av">'+esc(initials(i.name))+'</div><div><b>'+esc(i.name)+'</b><div class="sub">'+esc(i.base)+' · '+esc(REGION[i.base])+'</div></div></div>'+
+      '<div><span class="tag '+a.cls+'">'+esc(a.t)+'</span></div>'+
+      '<div style="margin:6px 0">'+i.types.map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join('')+'</div>'+
+      '<div class="row"><span>Accreditation no.</span><span>'+esc(i.accredNo)+'</span></div>'+
+      '<div class="row"><span>Languages</span><span>'+esc(i.langs.join(', '))+'</span></div>'+
+      '<div class="row"><span>Day rate</span><span>'+money(i.rate)+'</span></div>'+
+      '<div class="row"><span>Phone / WhatsApp</span><span>'+esc(i.phone)+'</span></div>'+
+      '<div class="row"><span>Offers accepted</span><span>'+i.stats.accepted+' of '+i.stats.offers+' ('+rate+'%)</span></div>'+
+      '<div class="row"><span>Documents</span><span class="sub">CV.pdf · SIRE 2.0 cert.pdf</span></div>'+
+    '</div>';
+  }).join('');
+  return '<div class="head"><h1>Inspectors</h1><span class="sp"></span><button class="btn sec" id="inviteBtn">Invite inspector</button></div><div class="icards">'+cards+'</div>';
+}
+
+function activityPage(){
+  var items=S.log.slice().sort(function(a,b){return b.t-a.t;}).map(function(l){
+    return '<div class="tl"><span class="dot" style="background:var(--teal)"></span><div><div>'+esc(l.text)+'</div><div class="t">'+fmtDT(l.t)+(l.ch?' · <span class="ch">Sent by '+esc(l.ch)+'</span>':'')+'</div></div></div>';
+  }).join('');
+  return '<div class="head"><h1>Activity log</h1></div><div class="card act">'+items+'</div>';
+}
+
+function openJob(jid){
+  sweep();
+  var j=job(jid), s=jobStatus(j), os=offersFor(jid);
+  var hist=os.length?os.map(function(o){
+    var i=insp(o.insp), col={pending:'var(--pending)',accepted:'var(--ok)',declined:'var(--bad)',expired:'var(--grey)'}[o.status];
+    var line='Sent '+fmtDT(o.sent)+' by '+esc(o.by);
+    if(o.status==='accepted')line+=' · accepted '+fmtDT(o.resp);
+    if(o.status==='declined')line+=' · declined '+fmtDT(o.resp)+(o.reason?' – “'+esc(o.reason)+'”':'');
+    if(o.status==='expired')line+=' · expired '+fmtDT(o.resp);
+    if(o.status==='pending')line+=' · waiting for reply ('+ago(o.sent)+')';
+    return '<div class="tl"><span class="dot" style="background:'+col+'"></span><div style="flex:1"><div><b>'+esc(i.name)+'</b> '+chip(o.status,OFFER_T[o.status])+'</div><div class="t">'+line+'</div>'+
+      (o.status==='pending'?'<div style="margin-top:6px"><button class="btn sec" style="padding:4px 10px;font-size:13px" data-withdraw="'+o.id+'">Withdraw offer</button></div>':'')+
+      '</div></div>';
+  }).join(''):'<div class="sub" style="padding:10px 0">No offers sent yet.</div>';
+
+  var action='';
+  if(s.k==='accepted'){
+    var acc=os.filter(function(o){return o.status==='accepted';})[0];
+    action='<div class="notice ok"><b>Assigned to '+esc(insp(acc.insp).name)+'.</b> The job is closed for new offers.</div>';
+  } else if(s.k==='pending'){
+    action='<div class="notice pend">An offer is waiting for a reply. You can send it to another inspector once it is declined, withdrawn or expired.</div>';
+  } else if(s.k==='closed'){
+    action='<div class="notice pend">The job\'s due date has passed, so no new offers can be sent.</div>';
+  } else {
+    var list=suggest(j).map(function(r,idx){
+      return '<label class="srow'+(r.block?' off':'')+'"><input type="radio" name="pick" value="'+r.i.id+'"'+(r.block?' disabled':'')+(idx===0&&!r.block?' checked':'')+'>'+
+        '<div><div class="nm">'+esc(r.i.name)+'</div><div>'+(r.block?'<span class="tag bad">'+esc(r.block)+'</span>':r.why.map(function(w){return '<span class="tag">'+esc(w)+'</span>';}).join(''))+'</div></div>'+
+        '<div class="score">'+(r.block?'':'<b>'+r.score+'</b><div class="sub">match</div>')+'</div></label>';
+    }).join('');
+    action='<div><div class="sec-t">Send offer to one inspector</div><div class="card">'+
+      '<div class="ai-note">✦ Ranked by smart inspector suggestions (optional AI add-on). You still choose who gets the offer.</div>'+
+      '<div class="sugg">'+list+'</div>'+
+      '<div class="send-bar"><span class="sub">Sent by WhatsApp, SMS and email. The offer expires automatically on '+fmtDate(j.due)+'.</span><button class="btn" id="sendOffer" data-job="'+j.id+'">Send offer</button></div>'+
+    '</div></div>';
+  }
+
+  showLayer('<div class="overlay" data-close="1"><div class="drawer">'+
+    '<div class="dh"><div><div class="sub">'+j.id+'</div><h2>'+esc(j.vessel)+'</h2><div style="margin-top:6px">'+chip(s.k,s.t)+'</div></div><button class="x" data-close="1" aria-label="Close">×</button></div>'+
+    '<div class="db">'+
+      '<div class="card grid2">'+
+        kv('Vessel type',j.type)+kv('IMO',j.imo)+kv('Port',j.port+' · '+REGION[j.port])+kv('Inspection date',fmtDate(j.inspDate))+
+        kv('Offer due by',fmtDate(j.due))+kv('Fee',money(j.fee))+kv('Created by',j.by+', '+ago(j.created))+kv('Notes',j.notes||'–')+
+      '</div>'+
+      action+
+      '<div><div class="sec-t">Offer history</div><div class="card timeline">'+hist+'</div></div>'+
+    '</div></div></div>');
+}
+function kv(k,v){return '<div><div class="k">'+esc(k)+'</div><div class="val">'+esc(v)+'</div></div>';}
+
+function sendOffer(jid){
+  var pick=document.querySelector('input[name=pick]:checked');
+  if(!pick){toast('Choose an inspector first.');return;}
+  var i=insp(pick.value), j=job(jid);
+  S.offers.push({id:'o'+Date.now(),job:jid,insp:i.id,status:'pending',sent:Date.now(),by:admin()});
+  addLog(admin()+' sent offer '+jid+' to '+i.name,'WhatsApp · SMS · Email');
+  delete S.seen[i.id];
+  save();
+  toast('Offer <b>'+jid+'</b> sent to '+esc(i.name)+' by WhatsApp, SMS and email.');
+  renderAdmin();openJob(jid);
+}
+function withdraw(oid){
+  var o=S.offers.filter(function(x){return x.id===oid;})[0];
+  if(!o||o.status!=='pending')return;
+  o.status='expired';o.resp=Date.now();o.withdrawn=true;
+  addLog(admin()+' withdrew offer '+o.job+' from '+insp(o.insp).name);
+  save();toast('Offer withdrawn. You can now send the job to another inspector.');
+  renderAdmin();openJob(o.job);
+}
+
+function newJobModal(){
+  var T=today();
+  showLayer('<div class="overlay center-overlay" data-close="1"><form class="modal" id="jobForm">'+
+    '<div class="mh"><h2 style="font-size:19px">New inspection job</h2><button type="button" class="x" data-close="1">×</button></div>'+
+    '<div class="mb">'+
+      '<label class="f">Vessel name<input name="vessel" required value="MT Northern Lark"></label>'+
+      '<label class="f">IMO number<input name="imo" value="9 6xx 774"></label>'+
+      '<label class="f">Vessel type<select name="type">'+TYPES.map(function(t){return '<option>'+t+'</option>';}).join('')+'</select></label>'+
+      '<label class="f">Port<select name="port">'+PORTS.map(function(p){return '<option'+(p==='Antwerp'?' selected':'')+'>'+p+'</option>';}).join('')+'</select></label>'+
+      '<label class="f">Inspection date<input type="date" name="insp" required value="'+iso(T+10*DAY)+'"></label>'+
+      '<label class="f">Offer due by<input type="date" name="due" required value="'+iso(T+7*DAY)+'"></label>'+
+      '<label class="f">Fee (EUR)<input type="number" name="fee" min="0" value="1400"></label>'+
+      '<span></span>'+
+      '<label class="f full">Notes for the inspector<textarea name="notes" rows="3">Terminal berth. Agent details will follow on acceptance.</textarea></label>'+
+    '</div>'+
+    '<div class="mf"><button type="button" class="btn sec" data-close="1">Cancel</button><button class="btn">Create job</button></div>'+
+  '</form></div>');
+  document.getElementById('jobForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var f=e.target, insD=new Date(f.insp.value+'T00:00').getTime(), dueD=new Date(f.due.value+'T00:00').getTime();
+    if(dueD>insD){toast('The offer due date should be on or before the inspection date.');return;}
+    var id='J-'+(S.seq++);
+    S.jobs.push({id:id,vessel:f.vessel.value.trim()||'Unnamed vessel',imo:f.imo.value.trim(),type:f.type.value,port:f.port.value,inspDate:insD,due:dueD,fee:+f.fee.value||0,notes:f.notes.value.trim(),created:Date.now(),by:admin()});
+    addLog(admin()+' created job '+id+' ('+f.vessel.value.trim()+', '+f.port.value+')');
+    save();closeLayer();renderAdmin();openJob(id);
+    toast('Job <b>'+id+'</b> created. Pick an inspector and send the offer.');
+  });
+}
+
+function inviteModal(){
+  showLayer('<div class="overlay center-overlay" data-close="1"><form class="modal" id="invForm">'+
+    '<div class="mh"><h2 style="font-size:19px">Invite an inspector</h2><button type="button" class="x" data-close="1">×</button></div>'+
+    '<div class="mb"><label class="f full">Name<input name="n" required placeholder="Full name"></label>'+
+    '<label class="f">Email<input type="email" name="e" placeholder="name@example.com"></label>'+
+    '<label class="f">Mobile / WhatsApp<input name="p" placeholder="+44 ..."></label>'+
+    '<p class="sub" style="grid-column:1/-1;margin:0">The inspector gets a personal sign-up link. They fill in their profile and upload their CV and certificates, and you approve them. Inspectors who sign up on their own wait for approval in the same way.</p></div>'+
+    '<div class="mf"><button type="button" class="btn sec" data-close="1">Cancel</button><button class="btn">Send invitation</button></div></form></div>');
+  document.getElementById('invForm').addEventListener('submit',function(e){
+    e.preventDefault();var n=e.target.n.value.trim();
+    addLog(admin()+' invited '+n+' to join','Email · WhatsApp');save();closeLayer();renderAdmin();
+    toast('Invitation sent to <b>'+esc(n)+'</b> (demo only – nothing was actually sent).');
+  });
+}
+
+/* ---------------- INSPECTOR APP ---------------- */
+var appUser='i2', appTab='pending', openOffer=null, pushTimer=null;
+function renderApp(){
+  sweep();
+  var sel=document.getElementById('appUser');
+  if(!sel.options.length){sel.innerHTML=S.inspectors.map(function(i){return '<option value="'+i.id+'">'+esc(i.name)+'</option>';}).join('');}
+  sel.value=appUser;
+  var me=insp(appUser), mine=S.offers.filter(function(o){return o.insp===appUser;}).sort(function(a,b){return b.sent-a.sent;});
+  var counts={pending:0,accepted:0,declined:0,expired:0};mine.forEach(function(o){counts[o.status]++;});
+  var ph=document.getElementById('phone');
+  var unseen=mine.filter(function(o){return o.status==='pending'&&!(S.seen[appUser]||{})[o.id];})[0];
+  var html='';
+  if(unseen&&!openOffer){
+    var uj=job(unseen.job);
+    html+='<div class="push" data-open="'+unseen.id+'"><div class="ic">✓</div><div><div class="tt">WhatsApp · now</div><div class="bd"><b>New SIRE inspection offer</b><br>'+esc(uj.vessel)+', '+esc(uj.port)+' on '+fmtDate(uj.inspDate)+'. Tap to view and reply.</div></div></div>';
+  }
+  html+='<div class="ph-top"><div class="hi">Signed in</div><div class="nm">'+esc(me.name)+'</div></div>';
+  if(openOffer){html+=offerDetail(openOffer);}
+  else{
+    html+='<div class="ph-tabs">'+['pending','accepted','declined','expired'].map(function(k){return '<button data-ptab="'+k+'" class="'+(appTab===k?'on':'')+'">'+OFFER_T[k]+' ('+counts[k]+')</button>';}).join('')+'</div>';
+    var list=mine.filter(function(o){return o.status===appTab;});
+    html+='<div class="ph-body">'+(list.length?list.map(function(o){var j=job(o.job);
+      return '<div class="offer'+(o.status==='pending'?' p':'')+'" data-open="'+o.id+'"><div class="v">'+esc(j.vessel)+'</div><div class="sub">'+esc(j.type)+' · '+esc(j.port)+'</div>'+
+        '<div class="m"><span class="sub">'+fmtDate(j.inspDate)+' · '+money(j.fee)+'</span>'+chip(o.status,OFFER_T[o.status])+'</div>'+
+        (o.status==='pending'?'<div class="sub" style="margin-top:6px">Reply by '+fmtDate(j.due)+'</div>':'')+'</div>';
+    }).join(''):'<div class="empty">No '+OFFER_T[appTab].toLowerCase()+' offers.</div>')+'</div>';
+  }
+  ph.innerHTML=html;
+  clearTimeout(pushTimer);
+  pushTimer=setTimeout(function(){var pu=document.querySelector('#phone .push');if(pu)pu.remove();},6000);
+}
+function offerDetail(oid){
+  var o=S.offers.filter(function(x){return x.id===oid;})[0], j=job(o.job);
+  if(!S.seen[appUser])S.seen[appUser]={};S.seen[appUser][oid]=1;save();
+  var h='<div class="ph-body"><button class="back" data-back="1">‹ Back to offers</button>'+
+    '<div class="od"><div class="row" style="align-items:center"><span>Status</span><span>'+chip(o.status,OFFER_T[o.status])+'</span></div>'+
+    '<div class="row"><span>Vessel</span><span>'+esc(j.vessel)+'</span></div>'+
+    '<div class="row"><span>Type</span><span>'+esc(j.type)+'</span></div>'+
+    '<div class="row"><span>Port</span><span>'+esc(j.port)+'</span></div>'+
+    '<div class="row"><span>Inspection date</span><span>'+fmtDate(j.inspDate)+'</span></div>'+
+    '<div class="row"><span>Fee</span><span>'+money(j.fee)+'</span></div>'+
+    '<div class="row"><span>Reply by</span><span>'+fmtDate(j.due)+'</span></div>'+
+    (j.notes?'<div class="note">'+esc(j.notes)+'</div>':'')+
+    '<div class="row"><span>Offered by</span><span>'+esc(o.by)+', '+ago(o.sent)+'</span></div></div>';
+  if(o.status==='declined')h+='<p class="sub">You declined this offer'+(o.reason?': “'+esc(o.reason)+'”':'')+'.</p>';
+  if(o.status==='accepted')h+='<p class="sub">You accepted this job. The operations team has been notified and will send the agent details.</p>';
+  if(o.status==='expired')h+='<p class="sub">'+(o.withdrawn?'This offer was withdrawn by the office.':'This offer expired because the due date passed.')+'</p>';
+  h+='<div id="declineBox" class="hidden"><div class="sec-t" style="margin-top:12px">Reason for declining (optional)</div><div class="reasons">'+
+    DECLINE_REASONS.map(function(r,i){return '<label><input type="radio" name="rsn" value="'+esc(r)+'"'+(i===0?' checked':'')+'> '+esc(r)+'</label>';}).join('')+'</div></div>';
+  h+='</div>';
+  if(o.status==='pending'){
+    h+='<div class="ph-actions" id="phAct"><button class="btn red" data-decline="'+oid+'">Decline</button><button class="btn green" data-accept="'+oid+'">Accept</button></div>';
+  }
+  return h;
+}
+function respond(oid,accept){
+  var o=S.offers.filter(function(x){return x.id===oid;})[0], j=job(o.job), me=insp(o.insp);
+  if(o.status!=='pending'){renderApp();return;}
+  o.resp=Date.now();
+  if(accept){o.status='accepted';me.stats.offers++;me.stats.accepted++;addLog(me.name+' accepted '+j.id);toast('<b>'+esc(me.name)+'</b> accepted '+j.id+'. The admin team has been notified.');}
+  else{
+    var r=document.querySelector('input[name=rsn]:checked');o.status='declined';o.reason=r?r.value:'';me.stats.offers++;
+    addLog(me.name+' declined '+j.id+(o.reason?': "'+o.reason+'"':''));toast('<b>'+esc(me.name)+'</b> declined '+j.id+'. The admin team has been notified.');
+  }
+  save();renderApp();
+}
+
+/* ---------------- shell ---------------- */
+function showLayer(h){document.getElementById('layer').innerHTML=h;}
+function closeLayer(){document.getElementById('layer').innerHTML='';}
+function toast(h){var t=document.createElement('div');t.className='toast';t.innerHTML=h;document.getElementById('toasts').appendChild(t);setTimeout(function(){t.remove();},4200);}
+function view(v){
+  document.getElementById('adminView').classList.toggle('hidden',v!=='admin');
+  document.getElementById('appView').classList.toggle('hidden',v!=='app');
+  document.getElementById('tabAdmin').classList.toggle('on',v==='admin');
+  document.getElementById('tabApp').classList.toggle('on',v==='app');
+  closeLayer();
+  if(v==='admin')renderAdmin();else{openOffer=null;renderApp();}
+}
+
+document.addEventListener('click',function(e){
+  var t=e.target;
+  var c=t.closest('[data-close]');
+  if(c&&!(c.classList.contains('overlay')&&t!==c)){closeLayer();return;}
+  var nav=t.closest('.side a'); if(nav){page=nav.dataset.page;renderAdmin();return;}
+  var row=t.closest('tr[data-job]'); if(row){openJob(row.dataset.job);return;}
+  if(t.id==='newJob'){newJobModal();return;}
+  if(t.id==='inviteBtn'){inviteModal();return;}
+  if(t.id==='sendOffer'){sendOffer(t.dataset.job);return;}
+  if(t.dataset.withdraw){withdraw(t.dataset.withdraw);return;}
+  var op=t.closest('[data-open]'); if(op){openOffer=op.dataset.open;var o=S.offers.filter(function(x){return x.id===openOffer;})[0];if(o)appTab=o.status;renderApp();return;}
+  if(t.closest('[data-back]')){openOffer=null;renderApp();return;}
+  var pt=t.closest('[data-ptab]'); if(pt){appTab=pt.dataset.ptab;renderApp();return;}
+  if(t.dataset.accept){respond(t.dataset.accept,true);return;}
+  if(t.dataset.decline){
+    var box=document.getElementById('declineBox');
+    if(box.classList.contains('hidden')){box.classList.remove('hidden');t.textContent='Confirm decline';var pb=document.querySelector('#phone .ph-body');if(pb)pb.scrollTop=pb.scrollHeight;return;}
+    respond(t.dataset.decline,false);return;
+  }
+});
+document.getElementById('tabAdmin').onclick=function(){view('admin');};
+document.getElementById('tabApp').onclick=function(){view('app');};
+document.getElementById('appUser').onchange=function(e){appUser=e.target.value;openOffer=null;appTab='pending';renderApp();};
+document.getElementById('resetBtn').onclick=function(){if(confirm('Restore the demo data?')){S=seed();save();page='jobs';appUser='i2';appTab='pending';view('admin');toast('Demo data restored.');}};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLayer();});
+
+load();view('admin');
+})();
+</script>
+</body>
+</html>
