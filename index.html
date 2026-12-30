@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>SIRE Inspector Offers – Preview</title>
+<title>THINKSHIP Inspector Offers – Preview</title>
+<link rel="icon" href="logo.png">
 <style>
 :root{
-  --navy:#0b2545; --navy-2:#13315c; --ink:#1b2430; --muted:#5d6b7c; --line:#dfe5ec; --bg:#f3f6f9; --card:#fff;
-  --teal:#0e7c7b; --teal-soft:#e3f3f2;
+  --navy:#034984; --navy-2:#001829; --ink:#1b2430; --muted:#5d6b7c; --line:#dfe5ec; --bg:#f3f6f9; --card:#fff;
+  --teal:#034984; --teal-soft:#e6eff8;
   --pending:#b7791f; --pending-bg:#fdf3e1;
   --ok:#1f7a45; --ok-bg:#e4f4ea;
   --bad:#b42318; --bad-bg:#fdeceb;
@@ -26,7 +27,8 @@ h1,h2,h3{margin:0;line-height:1.2}
 /* top bar */
 .top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px}
-.brand svg{width:28px;height:28px}
+.brand img{height:44px;width:auto;display:block}
+.brand .bt{border-left:1px solid #ffffff40;padding-left:12px}
 .brand small{display:block;font-weight:400;opacity:.7;font-size:12px}
 .badge-demo{background:#ffffff1f;border:1px solid #ffffff3a;border-radius:20px;padding:3px 10px;font-size:12px}
 .switch{margin-left:auto;display:flex;background:#ffffff14;border-radius:8px;padding:3px}
@@ -197,10 +199,7 @@ label.f input,label.f select,label.f textarea{padding:9px 10px;border:1px solid 
 <body>
 
 <header class="top">
-  <div class="brand">
-    <svg viewBox="0 0 32 32" fill="none" stroke="#9fe0dc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="7" r="3"/><path d="M16 10v18M9 15h14M5 19c1 5 5.5 9 11 9s10-4 11-9"/></svg>
-    <div>SIRE Inspector Offers<small>Your logo goes here</small></div>
-  </div>
+  <div class="brand"><img src="logo.png" alt="Thinkship Marine Solution Pvt Ltd" height="44"><div class="bt">Inspector Offers<small>SIRE 2.0 job offer platform</small></div></div>
   <span class="badge-demo">Preview · demo data</span>
   <div class="switch" role="tablist">
     <button id="tabAdmin" class="on">Admin panel</button>
